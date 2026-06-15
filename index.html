@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amorrefatti - Dice Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            background-image: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0a0a0a 100%);
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(20, 20, 20, 0.85);
+            border: 1px solid rgba(192, 192, 192, 0.15);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 25px;
+        }
+
+        .logo-img {
+            max-width: 220px;
+            height: auto;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.15));
+        }
+
+        .balance-box {
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .balance-label {
+            font-size: 0.85rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .balance-amount {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #d4af37;
+        }
+
+        .game-interface {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px 15px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .currency-badge {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .slider-container {
+            margin: 15px 0;
+            background: #141414;
+            padding: 20px 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .slider-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .slider-value {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            background: #2a2a2a;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            border: 2px solid #0a0a0a;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: #111;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .stat-box span {
+            display: block;
+        }
+
+        .stat-val {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 4px;
+        }
+
+        .roll-btn {
+            background: linear-gradient(135deg, #222 0%, #111 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .roll-btn:hover {
+            background: linear-gradient(135deg, #333 0%, #1a1a1a 100%);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 6px 20px rgba(255,255,255,0.05);
+        }
+
+        .roll-btn:active {
+            transform: translateY(2px);
+        }
+
+        .result-display {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .win {
+            background: rgba(46, 125, 50, 0.15);
+            border: 1px solid #2e7d32;
+            color: #4caf50;
+        }
+
+        .lose {
+            background: rgba(198, 40, 40, 0.15);
+            border: 1px solid #c62828;
+            color: #ef5350;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo-container">
+            <img src="https://i.ibb.co/b5p6N9V/amorrefatti-transparent.png" alt="Amorrefatti Logo" class="logo-img">
+        </div>
+
+        <div class="balance-box">
+            <span class="balance-label">Solde Fictif</span>
+            <span class="balance-amount" id="balance">1 000.00</span>
+        </div>
+
+        <div class="game-interface">
+            <div class="input-group">
+                <label>Montant de la mise</label>
+                <div class="input-wrapper">
+                    <input type="number" id="bet-amount" value="10" min="1">
+                    <span class="currency-badge">CRD</span>
+                </div>
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-info">
+                    <label>Prédire (Plus de)</label>
+                    <span class="slider-value" id="slider-display">50</span>
+                </div>
+                <input type="range" id="dice-slider" min="2" max="98" value="50">
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <label>Multiplicateur</label>
+                    <span class="stat-val" id="multiplier">1.98x</span>
+                </div>
+                <div class="stat-box">
+                    <label>Chance de gain</label>
+                    <span class="stat-val" id="win-chance">49.00%</span>
+                </div>
+            </div>
+
+            <button class="roll-btn" id="roll-button">Lancer les dés</button>
+            
+            <div class="result-display" id="result-box"></div>
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('dice-slider');
+        const sliderDisplay = document.getElementById('slider-display');
+        const multiplierDisplay = document.getElementById('multiplier');
+        const winChanceDisplay = document.getElementById('win-chance');
+        const betInput = document.getElementById('bet-amount');
+        const rollButton = document.getElementById('roll-button');
+        const balanceDisplay = document.getElementById('balance');
+        const resultBox = document.getElementById('result-box');
+
+        let balance = 1000.00;
+
+        function updateCalculations() {
+            const target = parseInt(slider.value);
+            sliderDisplay.textContent = target;
+            
+            const winChance = 100 - target;
+            const multiplier = (99 / winChance).toFixed(4);
+
+            winChanceDisplay.textContent = winChance.toFixed(2) + '%';
+            multiplierDisplay.textContent = multiplier + 'x';
+        }
+
+        slider.addEventListener('input', updateCalculations);
+
+        rollButton.addEventListener('click', () => {
+            const bet = parseFloat(betInput.value);
+            const target = parseInt(slider.value);
+            
+            if (isNaN(bet) || bet <= 0) {
+                alert('Veuillez entrer une mise valide.');
+                return;
+            }
+            if (bet > balance) {
+                alert('Solde insuffisant !');
+                return;
+            }
+
+            const rollResult = (Math.random() * 100).toFixed(2);
+            const winChance = 100 - target;
+            const multiplier = 99 / winChance;
+
+            balance -= bet;
+            let message = '';
+            
+            if (parseFloat(rollResult) > target) {
+                const profit = bet * multiplier;
+                balance += profit;
+                resultBox.className = 'result-display win';
+                message = `Gagné ! Lancé : ${rollResult} (+${profit.toFixed(2)} CRD)`;
+            } else {
+                boxClass = 'result-display lose';
+                resultBox.className = 'result-display lose';
+                message = `Perdu ! Lancé : ${rollResult} (-${bet.toFixed(2)} CRD)`;
+            }
+
+            balanceDisplay.textContent = balance.toFixed(2);
+            resultBox.textContent = message;
+            resultBox.style.display = 'block';
+        });
+
+        updateCalculations();
+    </script>
+</body>
+</html>
